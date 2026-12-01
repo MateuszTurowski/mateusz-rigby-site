@@ -30,25 +30,13 @@ const poppins = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ??
-      (process.env.VERCEL_PROJECT_PRODUCTION_URL
-        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-        : process.env.VERCEL_URL
-        ? `https://${process.env.VERCEL_URL}`
-        : "http://localhost:3000")
-  ),
+  metadataBase: new URL("https://rigby-mateusz-turowski.vercel.app"),
   title: "Mateusz Turowski: E-commerce Product Lead dla Rigby",
   description:
     "Interaktywna prezentacja kandydatury Mateusza Turowskiego na stanowisko E-commerce Product Lead w Rigby. Symulacja sklepu, plan 30/60/90 dni i dopasowanie do roli.",
   robots: {
     index: false,
     follow: false,
-    nocache: true,
-    googleBot: {
-      index: false,
-      follow: false,
-    },
   },
   openGraph: {
     title: "Mateusz Turowski: E-commerce Product Lead dla Rigby",

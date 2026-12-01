@@ -336,7 +336,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
       "WooCommerce",
       "Shoper",
       "Headless commerce",
-      "Medusa.js: w trakcie nauki",
+      "Medusa.js: gotowość do szybkiego opanowania",
     ],
   },
   {
@@ -367,5 +367,5 @@ export const CONTACT_DATA = {
   emailLabel: "Napisz e-mail",
   phoneLabel: "Zadzwoń",
   cvLabel: "Pobierz CV (PDF)",
-  locationNote: "Śląsk · praca zdalna lub hybrydowa (Warszawa, Wrocław) · gotowość do relokacji",
+  locationNote: "Mieszkam na Śląsku, pracuję zdalnie i jestem gotowy do relokacji.",
 };
