@@ -23,9 +23,12 @@
   --rigby-border-yellow: #f9a007;
 
   --rigby-positive: #17803d;
+  --rigby-positive-on-dark: #3bed8f;
   --rigby-positive-bg: #effef5;
   --rigby-negative: #bb251a;
+  --rigby-negative-on-dark: #ef5b5b;
   --rigby-negative-bg: #fef3f2;
+  --rigby-warning-on-dark: #f9a007;
   --rigby-focus: #4d65ff;
 
   /* Mateusz Personal Tokens (Contact card & Video only) */

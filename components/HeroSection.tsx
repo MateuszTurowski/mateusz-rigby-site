@@ -1,6 +1,6 @@
 import { ArrowRight, Play } from "lucide-react";
 import { HERO_DATA } from "@/content/site-data";
-import HeroVisualSlot from "@/components/HeroVisualSlot";
+import StoreXRaySlot from "@/components/hero/StoreXRaySlot";
 
 export default function HeroSection() {
   return (
@@ -36,7 +36,7 @@ export default function HeroSection() {
           </div>
 
           <div className="w-full">
-            <HeroVisualSlot />
+            <StoreXRaySlot />
           </div>
         </div>
 
