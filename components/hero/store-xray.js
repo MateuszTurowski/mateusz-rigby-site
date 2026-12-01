@@ -44,7 +44,7 @@ export function createStoreXRay(canvas, opts = {}) {
     star: "Rośnie organicznie. Kandydat do feedu Allegro.",
   };
 
-  let narrow = false, found = new Set();
+  let narrow = false, found = new Set(), gridTop = 44, gridBottom = 200;
   let W = 0, H = 0, dpr = 1, cols = 4, rows = 3, cards = [];
   let lens = { x: 0, y: 0, tx: 0, ty: 0, r: 90 };
   let pointer = null, t0 = performance.now(), raf = 0, visible = true, running = false;
@@ -58,7 +58,7 @@ export function createStoreXRay(canvas, opts = {}) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     narrow = W < 480;
     cols = narrow ? 2 : 4; rows = 3;
-    const pad = Math.max(16, W * 0.04), top = 44, bottom = narrow ? 84 : 64, gap = Math.max(10, W * 0.018);
+    const pad = Math.max(16, W * 0.04), top = 44, bottom = narrow ? 104 : 64, gap = Math.max(10, W * 0.018);
     const cw = (W - pad * 2 - gap * (cols - 1)) / cols;
     const ch = (H - top - bottom - gap * (rows - 1)) / rows;
     cards = [];
@@ -66,6 +66,7 @@ export function createStoreXRay(canvas, opts = {}) {
       const c = i % cols, r = Math.floor(i / cols);
       cards.push({ i, x: pad + c * (cw + gap), y: top + r * (ch + gap), w: cw, h: ch, name: NAMES[i % NAMES.length], st: STATUS[i % STATUS.length], seed: i * 1.7 });
     }
+    gridTop = top; gridBottom = H - bottom;
     lens.r = Math.max(58, Math.min(110, Math.min(W, H) * 0.2));
     if (!lens.x) { lens.x = W * 0.3; lens.y = H * 0.45; }
   }
@@ -177,28 +178,29 @@ export function createStoreXRay(canvas, opts = {}) {
       if (st !== "ok" && !found.has(st)) { found.add(st); opts.onDiscover && opts.onDiscover(found.size, [...found]); }
     }
     const a = Math.min(1, (t - hoverSince) / 250);
-    const bh = narrow ? 54 : 34, y0 = H - bh - 12;
-    rr(16, y0, W - 32, bh, 10); ctx.fillStyle = "rgba(255,255,255,0.04)"; ctx.fill();
+    const bh = narrow ? 74 : 34, y0 = H - bh - 12;
+    rr(16, y0, W - 32, bh, 10); ctx.fillStyle = C.bg; ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,0.04)"; ctx.fill();
     ctx.textBaseline = "middle"; ctx.font = `600 12px ${FONT}`;
+    const fit = (txt, maxw) => { if (ctx.measureText(txt).width <= maxw) return txt; while (txt.length > 4 && ctx.measureText(txt + "…").width > maxw) txt = txt.slice(0, -1); return txt.trimEnd() + "…"; };
     if (idx >= 0) {
       const k = cards[idx], tag = TAG[k.st];
       ctx.globalAlpha = a;
       ctx.fillStyle = tag.c(); ctx.beginPath(); ctx.arc(32, y0 + 17, 5, 0, Math.PI * 2); ctx.fill();
       const head = `${k.name}: `;
       if (narrow) {
-        ctx.fillStyle = C.text; ctx.fillText(head + TAG[k.st].t.toLowerCase(), 44, y0 + 16);
+        const maxw = W - 76;
+        ctx.fillStyle = C.text; ctx.fillText(fit(head + TAG[k.st].t.toLowerCase(), maxw), 44, y0 + 17);
         ctx.fillStyle = C.sub; ctx.font = `500 11px ${FONT}`;
-        let msg = INSIGHT[k.st]; const maxw = W - 76;
-        while (ctx.measureText(msg).width > maxw && msg.length > 10) msg = msg.slice(0, -2);
-        if (msg !== INSIGHT[k.st]) msg = msg.trimEnd() + "…";
-        ctx.fillText(msg, 44, y0 + 37);
+        const words = INSIGHT[k.st].split(" "); const lines = [""];
+        for (const w of words) { const tryL = lines[lines.length - 1] ? lines[lines.length - 1] + " " + w : w; if (ctx.measureText(tryL).width <= maxw || !lines[lines.length - 1]) lines[lines.length - 1] = tryL; else lines.push(w); }
+        if (lines.length > 2) { lines[1] = fit(lines.slice(1).join(" "), maxw); lines.length = 2; }
+        lines.forEach((ln, i) => ctx.fillText(ln, 44, y0 + 38 + i * 16));
       } else {
         ctx.fillStyle = C.text; ctx.fillText(head, 44, y0 + 17);
         ctx.fillStyle = C.sub; ctx.font = `500 12px ${FONT}`;
-        let msg = INSIGHT[k.st]; const maxw = W - 76 - ctx.measureText(head).width;
-        while (ctx.measureText(msg).width > maxw && msg.length > 10) msg = msg.slice(0, -2);
-        if (msg !== INSIGHT[k.st]) msg = msg.trimEnd() + "…";
-        ctx.fillText(msg, 44 + ctx.measureText(head).width + 2, y0 + 17);
+        const maxw = W - 76 - ctx.measureText(head).width;
+        ctx.fillText(fit(INSIGHT[k.st], maxw), 44 + ctx.measureText(head).width + 2, y0 + 17);
       }
       ctx.globalAlpha = 1;
     } else {
@@ -214,8 +216,9 @@ export function createStoreXRay(canvas, opts = {}) {
     if (pointer) { lens.tx = pointer.x; lens.ty = pointer.y; }
     else {
       lens.tx = W * (0.5 + 0.32 * Math.sin(t * 0.00031));
-      lens.ty = (H - 60) * (0.5 + 0.3 * Math.sin(t * 0.00047 + 1.2)) + 20;
+      lens.ty = gridTop + (gridBottom - gridTop) * (0.5 + 0.38 * Math.sin(t * 0.00047 + 1.2));
     }
+    lens.ty = Math.min(lens.ty, gridBottom - lens.r * 0.35);
     lens.x += (lens.tx - lens.x) * 0.12; lens.y += (lens.ty - lens.y) * 0.12;
     drawSurface(t); drawLens(t); drawInsight(t);
     if (running) raf = requestAnimationFrame(frame);
