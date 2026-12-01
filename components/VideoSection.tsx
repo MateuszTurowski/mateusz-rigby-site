@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
 import { FILM_DATA } from "@/content/site-data";
 import { trackSiteEvent } from "@/lib/analytics";
+import { collectEvidence } from "@/lib/quest";
 
 export default function VideoSection() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -79,6 +80,10 @@ export default function VideoSection() {
                   });
                 }
               }}
+              onTimeUpdate={(e) => {
+                if (e.currentTarget.currentTime > 8) collectEvidence("film");
+              }}
+              onEnded={() => collectEvidence("film")}
               className="w-full h-full object-cover block"
             >
               <source
@@ -103,14 +108,14 @@ export default function VideoSection() {
                   type="button"
                   onClick={handlePlay}
                   aria-label="Odtwórz film (75 sekund)"
-                  className="w-20 h-20 bg-[#8fdcbb] hover:bg-[#ffd64c] text-[#090909] flex items-center justify-center transition-colors cursor-pointer shadow-lg"
+                  className="group w-20 h-20 bg-[#ffd64c] hover:bg-white text-[#090909] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <Play
                     className="w-8 h-8 fill-current ml-1"
                     aria-hidden="true"
                   />
                 </button>
-                <span className="mt-3 bg-[#090909]/90 text-[#8fdcbb] font-mono text-xs px-3 py-1.5">
+                <span className="mt-3 bg-[#090909] border border-[#1b1b1b] text-white font-mono text-[11px] uppercase tracking-[0.08em] px-3 py-1.5">
                   ODTWÓRZ FILM (75 S) · NAPISY PL
                 </span>
               </div>

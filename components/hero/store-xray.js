@@ -229,8 +229,14 @@ export function createStoreXRay(canvas, opts = {}) {
   function staticFrame() { lens.x = lens.tx = cards[0] ? cards[0].x + cards[0].w * 0.55 : W * 0.3; lens.y = lens.ty = cards[0] ? cards[0].y + cards[0].h * 0.5 : H * 0.4; frame(performance.now()); }
 
   const toLocal = (e) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  const onMove = (e) => { pointer = toLocal(e); if (reduce) { lens.x = pointer.x; lens.y = pointer.y; frame(performance.now()); } };
-  const onLeave = () => { pointer = null; };
+  let releaseTimer = 0;
+  const onMove = (e) => { clearTimeout(releaseTimer); pointer = toLocal(e); if (reduce) { lens.x = pointer.x; lens.y = pointer.y; frame(performance.now()); } };
+  // Touch: the lens stays where the finger lifted for a moment, so a tap on a product counts as "looking" at it.
+  const onLeave = (e) => {
+    clearTimeout(releaseTimer);
+    if (e.pointerType === "mouse") { pointer = null; return; }
+    releaseTimer = setTimeout(() => { pointer = null; }, 2500);
+  };
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerdown", onMove);
   canvas.addEventListener("pointerleave", onLeave);
@@ -251,5 +257,6 @@ export function createStoreXRay(canvas, opts = {}) {
     canvas.removeEventListener("pointermove", onMove);
     canvas.removeEventListener("pointerdown", onMove);
     canvas.removeEventListener("pointerleave", onLeave);
+    clearTimeout(releaseTimer);
   };
 }

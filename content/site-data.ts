@@ -369,3 +369,27 @@ export const CONTACT_DATA = {
   cvLabel: "Pobierz CV (PDF)",
   locationNote: "Mieszkam na Śląsku, pracuję zdalnie i jestem gotowy do relokacji.",
 };
+
+export const GUIDE_TAKEAWAYS = {
+  eyebrow: "Odrobiona lekcja · Wasz przewodnik „Multi-Tenant Architecture in eCommerce” (2026)",
+  title: "Co z Waszego przewodnika biorę do roli Product Leada",
+  lead: "Przeczytałem Wasz e-book o architekturze multi-tenant. Nie jestem architektem, ale kilka wniosków bezpośrednio zmienia to, jak prowadziłbym kilka sklepów naraz.",
+  items: [
+    {
+      tag: "Wspólny fundament",
+      title: "Jedna poprawka, wiele sklepów",
+      text: "Sklepy na wspólnej platformie dzielą fundament, a różnią się regułami i frontem. Każdą rekomendację oznaczam więc jako lokalną (jeden sklep) albo platformową (moduł dla wszystkich). Synonimy w wyszukiwarce z symulacji Lumino to typowy kandydat na moduł.",
+    },
+    {
+      tag: "Osobne reguły",
+      title: "Wspólne dane, osobne decyzje",
+      text: "Każdy sklep ma własne ceny, promocje i analitykę. Dlatego próg marży w promocjach ustawiam osobno dla każdego sklepu, a raport porównuje sklepy na tych samych metrykach, żeby klient widział, gdzie jest najwięcej do odzyskania.",
+    },
+    {
+      tag: "Cykl życia",
+      title: "Start nowego sklepu jako produkt",
+      text: "Przewodnik traktuje onboarding nowego tenanta jako osobny proces. Playbook z mojego planu 90 dni to właśnie taka checklista startowa: pomiar, feed, wyszukiwarka, marża i kanały, zanim zaczniemy dokładać funkcje.",
+    },
+  ],
+  footnote: "„Nie teraz” z symulacji to ten sam odruch co w Waszym Canso: prostota przez usuwanie tego, co zbędne.",
+};

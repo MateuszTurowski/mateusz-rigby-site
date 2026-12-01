@@ -1,6 +1,7 @@
 import { ArrowRight, Play } from "lucide-react";
 import { HERO_DATA } from "@/content/site-data";
 import StoreXRaySlot from "@/components/hero/StoreXRaySlot";
+import CountUp from "@/components/hero/CountUp";
 
 export default function HeroSection() {
   return (
@@ -50,7 +51,7 @@ export default function HeroSection() {
               } ${idx === 0 || idx === 2 ? "sm:border-r" : ""}`}
             >
               <div className="font-heading text-lg md:text-xl text-[#3bed8f] mb-1">
-                {fact.value}
+                <CountUp text={fact.value} />
               </div>
               <div className="text-xs md:text-[13px] font-light text-white/60">
                 {fact.note}

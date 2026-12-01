@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { Menu, X, ArrowRight, Download } from "lucide-react";
 import { NAV_LINKS, SITE_CONFIG } from "@/content/site-data";
 import { trackSiteEvent } from "@/lib/analytics";
+import QuestHud from "@/components/quest/QuestHud";
+import QuestToast from "@/components/quest/QuestToast";
 
 export default function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
@@ -57,17 +59,22 @@ export default function SiteHeader() {
                 {link.label}
               </a>
             ))}
+            <div className="flex ml-2">
+            <QuestHud />
             <a
               href={SITE_CONFIG.cvPath}
               download={SITE_CONFIG.cvDownloadName}
               onClick={() => trackSiteEvent("cv_download", { source: "header" })}
-              className="btn-rigby-light h-16 px-7 ml-2 font-normal"
+              className="btn-rigby-light h-16 px-7 font-normal"
             >
               <span>Pobierz CV (PDF)</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
+            </div>
           </nav>
 
+          <div className="lg:hidden flex">
+          <QuestHud compact />
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
@@ -82,6 +89,7 @@ export default function SiteHeader() {
               <Menu className="w-5 h-5" aria-hidden="true" />
             )}
           </button>
+          </div>
         </div>
 
         {mobileOpen && (
@@ -117,6 +125,8 @@ export default function SiteHeader() {
           </nav>
         )}
       </header>
+
+      <QuestToast />
 
       {/* Sticky bottom mobile CTA */}
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#090909]/95 backdrop-blur-md border-t border-[#1b1b1b] px-4 py-2.5 flex items-center justify-between gap-3">

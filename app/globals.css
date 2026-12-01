@@ -158,6 +158,29 @@ h1, h2, h3, h4, .font-heading {
   transform: scaleX(1);
 }
 
+
+/* Showroom */
+@keyframes showroom-dash { to { stroke-dashoffset: -22; } }
+.showroom-dash { animation: showroom-dash 0.9s linear infinite; }
+@keyframes showroom-ping { 0%{box-shadow:0 0 0 0 rgba(255,214,76,0.7)} 100%{box-shadow:0 0 0 14px rgba(255,214,76,0)} }
+.showroom-ping { animation: showroom-ping 1.4s ease-out infinite; }
+
+/* Śledztwo / quest */
+@keyframes quest-pulse { 0%{transform:scale(1)} 40%{transform:scale(1.35);color:#ffd64c} 100%{transform:scale(1)} }
+.quest-pulse { display:inline-block; animation: quest-pulse 0.9s cubic-bezier(0.22,1,0.36,1); }
+@keyframes quest-toast-in { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none} }
+.quest-toast { animation: quest-toast-in 0.35s cubic-bezier(0.22,1,0.36,1); }
+@keyframes quest-bar { from{transform:scaleX(1)} to{transform:scaleX(0)} }
+.quest-toast-bar { transform-origin:left; animation: quest-bar 3.6s linear forwards; }
+@keyframes stamp-in { 0%{opacity:0; transform:scale(1.8) rotate(-14deg)} 60%{opacity:1; transform:scale(0.94) rotate(-8deg)} 100%{opacity:1; transform:scale(1) rotate(-8deg)} }
+.stamp-in { animation: stamp-in 0.45s cubic-bezier(0.22,1,0.36,1) both; }
+@keyframes pop-in { 0%{opacity:0; transform:scale(1.25)} 100%{opacity:1; transform:none} }
+.pop-in { animation: pop-in 0.5s cubic-bezier(0.22,1,0.36,1) both; transform-origin:left center; }
+@keyframes shake-x { 0%,100%{transform:none} 20%{transform:translateX(-6px)} 40%{transform:translateX(5px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(2px)} }
+.shake-x { animation: shake-x 0.42s ease-in-out; }
+@keyframes bubble-in { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
+.bubble-in { animation: bubble-in 0.3s cubic-bezier(0.22,1,0.36,1) both; }
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

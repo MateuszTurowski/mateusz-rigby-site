@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  AlertTriangle,
   RotateCcw,
   Share2,
   Volume2,
@@ -15,6 +14,36 @@ import {
 } from "lucide-react";
 import { LUMINO_TASKS, LuminoTask } from "@/content/site-data";
 import { trackSiteEvent } from "@/lib/analytics";
+import { collectEvidence } from "@/lib/quest";
+import SquareConfetti from "@/components/quest/SquareConfetti";
+
+type TaskId = LuminoTask["id"];
+const CAUSE_TASKS: TaskId[] = ["search", "margin", "allegro"];
+const NO_METRIC_TASKS: TaskId[] = ["redesign", "ar"];
+
+const TL_LINES: Record<TaskId, Partial<Record<"teraz" | "pozniej" | "nie_teraz", string>>> = {
+  search: {
+    teraz: "Synonimy i filtry: 3 punkty i jasna metryka. Biorę.",
+    nie_teraz: "Hm, zero wyników przy produktach w ofercie to przyczyna z diagnozy. Na pewno nie teraz?",
+  },
+  margin: {
+    teraz: "Próg marży w promocjach za 2 punkty. Najlepszy stosunek zysku do pracy w tym sprincie.",
+    nie_teraz: "Promocje dalej będą zjadać marżę. Świadoma decyzja?",
+  },
+  allegro: {
+    teraz: "Feed jest gotowy, więc podpinamy kanał. Pilnujmy tylko marży na Allegro.",
+    nie_teraz: "Gotowy feed i nowy kanał sprzedaży, a my go odkładamy? Ciekawe.",
+  },
+  redesign: {
+    teraz: "Cała strona główna za 6 punktów i bez metryki? Po czym poznamy, że się udało?",
+    nie_teraz: "Zgoda. Najpierw dane, potem nowy wygląd.",
+  },
+  ar: {
+    teraz: "AR do całego katalogu w jednym sprincie? To ja od razu biorę urlop.",
+    nie_teraz: "Uff. AR poczeka, aż podstawy zaczną działać.",
+  },
+};
+
 
 type Step = 1 | 2 | 3 | 4 | 5;
 type ColumnId = "teraz" | "pozniej" | "nie_teraz";
@@ -179,6 +208,13 @@ export default function LuminoSimulation() {
   const [state, dispatch] = useReducer(gameReducer, INITIAL_STATE);
   const [draggedTaskId, setDraggedTaskId] = useState<LuminoTask["id"] | null>(null);
   const [shareCopied, setShareCopied] = useState(false);
+  const [tlLine, setTlLine] = useState<{ key: number; text: string; tone: "ok" | "warn" | "neutral" }>({
+    key: 0,
+    text: "Mamy 10 punktów na sprint. Pokaż, co robimy najpierw, a ja powiem, czy zespół to dowiezie.",
+    tone: "neutral",
+  });
+  const [shakeKey, setShakeKey] = useState(0);
+  const [confetti, setConfetti] = useState(0);
 
   const realCausesCount =
     Number(state.revealedCards.search) +
@@ -203,12 +239,58 @@ export default function LuminoSimulation() {
     return userInTeraz !== mateuszInTeraz;
   });
 
+  const causesInSprint = CAUSE_TASKS.filter((id) => state.assignments[id] === "teraz").length;
+  const noMetricPoints = LUMINO_TASKS.filter(
+    (t) => NO_METRIC_TASKS.includes(t.id) && state.assignments[t.id] === "teraz"
+  ).reduce((sum, t) => sum + t.cost, 0);
+
   const handleMove = (taskId: LuminoTask["id"], target: ColumnId) => {
+    if (state.assignments[taskId] === target) return;
     const nextAssignments = { ...state.assignments, [taskId]: target };
     const nextPoints = computeSprintPoints(nextAssignments);
     playFeedbackCue(state.feedbackEnabled, nextPoints > 10 ? "warn" : "tap");
     dispatch({ type: "MOVE_TASK", taskId, target });
+    if (nextPoints > 10) {
+      setShakeKey((k) => k + 1);
+      setTlLine({
+        key: tlLine.key + 1,
+        text: `Stop. ${nextPoints} z 10 punktów. Zespół tego nie dowiezie w jednym sprincie, coś musi wypaść.`,
+        tone: "warn",
+      });
+      return;
+    }
+    const line =
+      TL_LINES[taskId][target === "pozniej" ? "pozniej" : target] ??
+      "Odkładam do backlogu. Wrócimy do tego przy kolejnym sprincie.";
+    const tone =
+      (CAUSE_TASKS.includes(taskId) && target === "teraz") ||
+      (NO_METRIC_TASKS.includes(taskId) && target === "nie_teraz")
+        ? "ok"
+        : (NO_METRIC_TASKS.includes(taskId) && target === "teraz") ||
+            (CAUSE_TASKS.includes(taskId) && target === "nie_teraz")
+          ? "warn"
+          : "neutral";
+    setTlLine({ key: tlLine.key + 1, text: line, tone });
   };
+
+
+  const scoreTitle =
+    causesInSprint === 3 && noMetricPoints === 0
+      ? "Poziom: gotowy na Rigby"
+      : causesInSprint >= 2 && noMetricPoints === 0
+        ? "Poziom: solidny Product Lead"
+        : noMetricPoints > 0
+          ? "Poziom: wizjoner (z budżetem do obrony)"
+          : "Poziom: ostrożny strateg";
+
+  const olaLine =
+    noMetricPoints > 0
+      ? "Ładnie brzmi, ale po czym poznamy, że ta przebudowa się opłaciła?"
+      : causesInSprint === 3
+        ? "Brzmi konkretnie i mieści się w budżecie. O to mi chodziło."
+        : !terazTasks.some((t) => t.id === "margin")
+          ? "A co z promocjami, które zjadają mi marżę?"
+          : "Dobrze, ale czy to rozwiąże wszystkie przyczyny spadku zysku?";
 
   const handleShare = async () => {
     const baseUrl =
@@ -745,18 +827,61 @@ ORDER BY searches DESC LIMIT 3;`}
                 </div>
               </div>
 
-              {overBudget && (
-                <div
-                  role="alert"
-                  className="mb-6 bg-[#fef3f2] border border-[#bb251a] text-[#bb251a] p-4 flex items-center gap-3 text-sm font-medium"
-                >
-                  <AlertTriangle className="w-5 h-5 shrink-0" aria-hidden="true" />
-                  <span>Tech Lead: to nie zmieści się w budżecie sprintu. Przenieś część zadań do „Później” lub „Nie teraz”.</span>
+
+              {/* Tech Lead reactions + impact on profit */}
+              <div className="grid grid-cols-1 lg:grid-cols-[1.4fr_0.6fr] gap-0 border border-[#e2e2e2] border-b-0">
+                <div className="flex items-start gap-3 p-4 bg-[#090909] text-white">
+                  <span
+                    className="w-9 h-9 shrink-0 bg-[#161616] border border-[#262626] flex items-center justify-center font-mono text-xs text-[#ffd64c]"
+                    aria-hidden="true"
+                  >
+                    TL
+                  </span>
+                  <div key={tlLine.key} className="bubble-in" aria-live="polite">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-white/50 mb-0.5">
+                      Tech Lead
+                    </p>
+                    <p
+                      className={`text-sm ${
+                        tlLine.tone === "warn"
+                          ? "text-[#ef5b5b]"
+                          : tlLine.tone === "ok"
+                            ? "text-[#3bed8f]"
+                            : "text-white/90"
+                      }`}
+                    >
+                      {tlLine.text}
+                    </p>
+                  </div>
                 </div>
-              )}
+                <div className="p-4 bg-white border-t lg:border-t-0 lg:border-l border-[#e2e2e2]">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#525252] mb-2">
+                    Przyczyny spadku zysku w sprincie
+                  </p>
+                  <div className="flex gap-1 mb-1.5" aria-hidden="true">
+                    {[0, 1, 2].map((i) => (
+                      <span
+                        key={i}
+                        className={`h-2.5 flex-1 transition-colors duration-300 ${
+                          i < causesInSprint ? "bg-[#09b062]" : "bg-[#eeeeee]"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-xs text-[#090909] tabular-nums">
+                    {causesInSprint}/3 usuwane
+                    {noMetricPoints > 0 && (
+                      <span className="text-[#bb251a]"> · {noMetricPoints} pkt bez metryki</span>
+                    )}
+                  </p>
+                </div>
+              </div>
 
               {/* 3 Columns Board */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 border border-[#e2e2e2]">
+              <div
+                key={shakeKey}
+                className={`grid grid-cols-1 lg:grid-cols-3 border border-[#e2e2e2] ${shakeKey ? "shake-x" : ""}`}
+              >
                 {(["teraz", "pozniej", "nie_teraz"] as ColumnId[]).map((colId, colIdx) => {
                   const colTasks = LUMINO_TASKS.filter(
                     (t) => state.assignments[t.id] === colId
@@ -973,8 +1098,8 @@ ORDER BY searches DESC LIMIT 3;`}
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#eeeeee]">
-                    <span className="text-xs text-[#525252]">
-                      Ola: „Brzmi konkretnie i mieści się w budżecie.”
+                    <span className="bubble-in text-sm text-[#090909] bg-[#fffbeb] border border-[#ffd64c] px-3 py-2 max-w-md">
+                      <strong className="font-medium">Ola:</strong> „{olaLine}”
                     </span>
                     <button
                       type="button"
@@ -985,6 +1110,8 @@ ORDER BY searches DESC LIMIT 3;`}
                           exactMatch: isExactMatchWithMateusz,
                         });
                         dispatch({ type: "ACCEPT_CLIENT_PLAN" });
+                        collectEvidence("sim");
+                        if (causesInSprint === 3 && noMetricPoints === 0) setConfetti((c) => c + 1);
                       }}
                       className="btn-rigby-dark"
                     >
@@ -1011,6 +1138,40 @@ ORDER BY searches DESC LIMIT 3;`}
           {/* STEP 5: COMPARISON + POST-DEPLOYMENT OUTCOME */}
           {state.step === 5 && (
             <div>
+              <SquareConfetti fire={confetti} />
+              <div className="bg-[#090909] text-white border border-[#1b1b1b] mb-6 grid grid-cols-1 md:grid-cols-[1.2fr_0.8fr]">
+                <div className="p-5 md:p-7 border-b md:border-b-0 md:border-r border-[#1b1b1b]">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#ffd64c] mb-2">
+                    Twój wynik · sklep Lumino
+                  </p>
+                  <p className="pop-in inline-block font-heading text-2xl md:text-[34px] leading-tight uppercase text-white">
+                    {scoreTitle}
+                  </p>
+                  <p className="mt-2 text-sm font-light text-white/65 max-w-lg">
+                    {causesInSprint === 3 && noMetricPoints === 0
+                      ? "Wszystkie trzy przyczyny w sprincie, zero punktów na pomysły bez metryki. Tak pracowałbym z Waszymi klientami."
+                      : "Wynik zależy od tego, ile przyczyn z diagnozy trafiło do sprintu i ile punktów poszło na pomysły bez metryki."}
+                  </p>
+                </div>
+                <dl className="grid grid-cols-3 md:grid-cols-1 divide-x md:divide-x-0 md:divide-y divide-[#1b1b1b]">
+                  <div className="p-4 md:px-6">
+                    <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-white/50">Przyczyny</dt>
+                    <dd className={`font-heading text-xl tabular-nums ${causesInSprint === 3 ? "text-[#3bed8f]" : "text-white"}`}>
+                      {causesInSprint}/3
+                    </dd>
+                  </div>
+                  <div className="p-4 md:px-6">
+                    <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-white/50">Bez metryki</dt>
+                    <dd className={`font-heading text-xl tabular-nums ${noMetricPoints === 0 ? "text-[#3bed8f]" : "text-[#ef5b5b]"}`}>
+                      {noMetricPoints} pkt
+                    </dd>
+                  </div>
+                  <div className="p-4 md:px-6">
+                    <dt className="font-mono text-[10px] uppercase tracking-[0.08em] text-white/50">Budżet</dt>
+                    <dd className="font-heading text-xl tabular-nums text-white">{sprintPoints}/10</dd>
+                  </div>
+                </dl>
+              </div>
               <div className="bg-[#09b062] text-[#090909] border border-[#0a8b48] p-5 md:p-6 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                   <span className="inline-block bg-[#090909] text-[#3bed8f] font-mono text-xs px-2.5 py-1 mb-2">
@@ -1189,7 +1350,10 @@ ORDER BY searches DESC LIMIT 3;`}
                 <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"
-                    onClick={() => dispatch({ type: "RESET" })}
+                    onClick={() => {
+                      setShakeKey(0);
+                      dispatch({ type: "RESET" });
+                    }}
                     className="border border-[#e2e2e2] bg-white hover:bg-[#f7f7f7] px-4 py-3 text-sm inline-flex items-center gap-2 cursor-pointer"
                   >
                     <RotateCcw className="w-4 h-4" aria-hidden="true" />

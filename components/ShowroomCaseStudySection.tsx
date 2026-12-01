@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { collectEvidence } from "@/lib/quest";
 import { MapPin, Navigation } from "lucide-react";
 import { SHOWROOM_CASE_STUDY } from "@/content/site-data";
 
@@ -9,22 +10,61 @@ interface AbstractPoint {
   label: string;
   x: number;
   y: number;
-  distanceLabel: string;
 }
 
 const SHOWROOM_POINTS: AbstractPoint[] = [
-  { id: "p1", label: "Punkt A · Centrum", x: 24, y: 34, distanceLabel: "najbliższy punkt: 12 min" },
-  { id: "p2", label: "Punkt B · Południe", x: 66, y: 28, distanceLabel: "alternatywny punkt: 28 min" },
-  { id: "p3", label: "Punkt C · Zachód", x: 74, y: 72, distanceLabel: "alternatywny punkt: 35 min" },
-  { id: "p4", label: "Punkt D · Północ", x: 32, y: 76, distanceLabel: "alternatywny punkt: 41 min" },
+  { id: "p1", label: "Punkt A", x: 24, y: 30 },
+  { id: "p2", label: "Punkt B", x: 70, y: 24 },
+  { id: "p3", label: "Punkt C", x: 76, y: 74 },
+  { id: "p4", label: "Punkt D", x: 28, y: 78 },
 ];
 
-export default function ShowroomCaseStudySection() {
-  const [selectedPointId, setSelectedPointId] = useState<string | null>(null);
-  const selectedPoint = SHOWROOM_POINTS.find((p) => p.id === selectedPointId);
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
-  const handleFindNearest = () => {
-    setSelectedPointId("p1");
+export default function ShowroomCaseStudySection() {
+  const [client, setClient] = useState({ x: 48, y: 52 });
+  const [active, setActive] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const mapRef = useRef<HTMLDivElement>(null);
+
+  const ranked = SHOWROOM_POINTS.map((p) => ({
+    ...p,
+    d: Math.hypot(p.x - client.x, (p.y - client.y) * 0.62),
+  })).sort((a, b) => a.d - b.d);
+  const nearest = ranked[0];
+  const minutes = (d: number) => Math.max(3, Math.round(d * 0.9));
+
+  const activate = () => {
+    if (!active) setActive(true);
+    collectEvidence("showroom");
+  };
+
+  const moveTo = (clientX: number, clientY: number) => {
+    const el = mapRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    setClient({
+      x: clamp(((clientX - r.left) / r.width) * 100, 6, 94),
+      y: clamp(((clientY - r.top) / r.height) * 100, 8, 92),
+    });
+    activate();
+  };
+
+  const handleFindNearest = () => activate();
+
+  const onKey = (e: React.KeyboardEvent) => {
+    const step = e.shiftKey ? 10 : 4;
+    const map: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    };
+    const delta = map[e.key];
+    if (!delta) return;
+    e.preventDefault();
+    setClient((c) => ({ x: clamp(c.x + delta[0], 6, 94), y: clamp(c.y + delta[1], 8, 92) }));
+    activate();
   };
 
   return (
@@ -75,10 +115,16 @@ export default function ShowroomCaseStudySection() {
             </div>
 
             <div
-              className="relative w-full h-64 border border-[#1b1b1b] bg-[#161616] overflow-hidden mb-5"
-              aria-label="Abstrakcyjna mapa ilustrująca działanie lokalizatora showroomów"
+              ref={mapRef}
+              className={`relative w-full h-64 border border-[#1b1b1b] bg-[#161616] overflow-hidden mb-5 select-none ${
+                dragging ? "cursor-grabbing" : "cursor-crosshair"
+              }`}
+              aria-label="Abstrakcyjna mapa: przesuń klienta, a lokalizator wskaże najbliższy showroom"
+              onPointerDown={(e) => {
+                if ((e.target as HTMLElement).closest("[data-pin]")) return;
+                moveTo(e.clientX, e.clientY);
+              }}
             >
-              {/* Grid lines */}
               <div
                 className="absolute inset-0 opacity-25"
                 style={{
@@ -88,58 +134,68 @@ export default function ShowroomCaseStudySection() {
                 }}
               />
 
-              {/* User position */}
-              <div
-                className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center"
-                style={{ left: "44%", top: "52%" }}
-              >
-                <span className="w-4 h-4 bg-[#ffd64c] border-2 border-[#090909] block" />
-                <span className="mt-1 bg-[#090909] border border-[#262626] px-1.5 py-0.5 font-mono text-[10px] text-white">
-                  Klient
-                </span>
-              </div>
-
-              {/* Line to nearest when activated */}
-              {selectedPointId === "p1" && (
+              {active && (
                 <svg
                   viewBox="0 0 100 100"
                   preserveAspectRatio="none"
                   className="absolute inset-0 w-full h-full pointer-events-none"
+                  aria-hidden="true"
                 >
+                  {ranked.slice(1).map((p) => (
+                    <line key={p.id} x1={client.x} y1={client.y} x2={p.x} y2={p.y} stroke="#262626" strokeWidth="0.5" vectorEffect="non-scaling-stroke" />
+                  ))}
                   <line
-                    x1="44"
-                    y1="52"
-                    x2="24"
-                    y2="34"
+                    x1={client.x}
+                    y1={client.y}
+                    x2={nearest.x}
+                    y2={nearest.y}
                     stroke="#3bed8f"
-                    strokeWidth="0.9"
-                    strokeDasharray="2 2"
+                    strokeWidth="2"
+                    strokeDasharray="6 5"
+                    vectorEffect="non-scaling-stroke"
+                    className="showroom-dash"
                   />
                 </svg>
               )}
 
-              {/* Showroom points */}
               {SHOWROOM_POINTS.map((point) => {
-                const isSelected = selectedPointId === point.id;
+                const isNearest = active && nearest.id === point.id;
                 return (
-                  <button
+                  <div
                     key={point.id}
-                    type="button"
-                    onClick={() => setSelectedPointId(point.id)}
                     style={{ left: `${point.x}%`, top: `${point.y}%` }}
-                    className={`absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 px-2 py-1 border text-xs transition-all cursor-pointer ${
-                      isSelected
-                        ? "bg-[#09b062] border-[#3bed8f] text-white scale-105 z-10"
-                        : "bg-[#090909] border-[#262626] text-white/80 hover:border-[#ffd64c]"
+                    className={`absolute -translate-x-1/2 -translate-y-1/2 flex items-center gap-1.5 px-2 py-1 border text-xs transition-colors duration-200 pointer-events-none ${
+                      isNearest
+                        ? "bg-[#09b062] border-[#3bed8f] text-white z-10"
+                        : "bg-[#090909] border-[#262626] text-white/70"
                     }`}
                   >
                     <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span className="font-mono text-[11px] whitespace-nowrap">
-                      {point.label.split("·")[0].trim()}
-                    </span>
-                  </button>
+                    <span className="font-mono text-[11px] whitespace-nowrap">{point.label}</span>
+                  </div>
                 );
               })}
+
+              <button
+                type="button"
+                data-pin
+                aria-label="Klient. Przeciągnij albo użyj strzałek, żeby zmienić położenie"
+                onKeyDown={onKey}
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  setDragging(true);
+                }}
+                onPointerMove={(e) => dragging && moveTo(e.clientX, e.clientY)}
+                onPointerUp={() => setDragging(false)}
+                onPointerCancel={() => setDragging(false)}
+                style={{ left: `${client.x}%`, top: `${client.y}%`, touchAction: "none" }}
+                className="absolute z-20 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-grab active:cursor-grabbing p-2"
+              >
+                <span className={`w-4 h-4 bg-[#ffd64c] border-2 border-[#090909] block ${active ? "" : "showroom-ping"}`} />
+                <span className="mt-1 bg-[#090909] border border-[#262626] px-1.5 py-0.5 font-mono text-[10px] text-white">
+                  Klient
+                </span>
+              </button>
             </div>
 
             <div className="space-y-4">
@@ -147,16 +203,15 @@ export default function ShowroomCaseStudySection() {
                 aria-live="polite"
                 className="min-h-[44px] border border-[#1b1b1b] bg-[#161616] px-4 py-2.5 text-xs text-white/85 flex items-center justify-between"
               >
-                {selectedPoint ? (
+                {active ? (
                   <span>
-                    <strong className="text-[#3bed8f] font-medium">
-                      {selectedPoint.label}
-                    </strong>{" "}
-                    ({selectedPoint.distanceLabel})
+                    Najbliżej:{" "}
+                    <strong className="text-[#3bed8f] font-medium">{nearest.label}</strong>{" "}
+                    <span className="text-white/60">(ok. {minutes(nearest.d)} min, kolejny {minutes(ranked[1].d)} min)</span>
                   </span>
                 ) : (
                   <span className="text-white/60">
-                    Kliknij przycisk poniżej, aby zasymulować dopasowanie najbliższego punktu.
+                    Przeciągnij klienta po mapie albo kliknij w dowolne miejsce.
                   </span>
                 )}
               </div>
@@ -167,7 +222,7 @@ export default function ShowroomCaseStudySection() {
                 className="btn-rigby-light w-full justify-center"
               >
                 <Navigation className="w-4 h-4" aria-hidden="true" />
-                <span>Najbliższy showroom</span>
+                <span>{active ? "Lokalizator działa. Przesuń klienta" : "Najbliższy showroom"}</span>
               </button>
             </div>
           </div>

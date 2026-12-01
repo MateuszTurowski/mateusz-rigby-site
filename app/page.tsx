@@ -7,6 +7,8 @@ import Plan90DaysSection from "@/components/Plan90DaysSection";
 import RequirementsMatchSection from "@/components/RequirementsMatchSection";
 import ShowroomCaseStudySection from "@/components/ShowroomCaseStudySection";
 import ToolsTechSection from "@/components/ToolsTechSection";
+import GuideTakeawaysSection from "@/components/GuideTakeawaysSection";
+import ConsoleHello from "@/components/quest/ConsoleHello";
 import ContactSection from "@/components/ContactSection";
 import SiteFooter from "@/components/SiteFooter";
 import { MotionProvider, MotionReveal } from "@/components/MotionReveal";
@@ -29,6 +31,9 @@ export default function HomePage() {
             <Plan90DaysSection />
           </MotionReveal>
           <MotionReveal>
+            <GuideTakeawaysSection />
+          </MotionReveal>
+          <MotionReveal>
             <RequirementsMatchSection />
           </MotionReveal>
           <MotionReveal>
@@ -40,6 +45,7 @@ export default function HomePage() {
           <ContactSection />
         </main>
         <SiteFooter />
+        <ConsoleHello />
       </div>
     </MotionProvider>
   );

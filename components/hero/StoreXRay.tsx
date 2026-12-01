@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createStoreXRay } from "./store-xray";
+import { collectEvidence } from "@/lib/quest";
 
 /**
  * Hero visual "Store X-Ray": a diagnostic lens reveals the data layer of the fictional store Lumino.
@@ -24,7 +25,10 @@ export default function StoreXRay() {
         bad: getCss("--rigby-negative-on-dark", "#ef5b5b"),
         warn: getCss("--rigby-warning-on-dark", "#f9a007"),
       },
-      onDiscover: (count: number) => setFound(count),
+      onDiscover: (count: number) => {
+        setFound(count);
+        if (count >= 3) collectEvidence("xray");
+      },
     });
     return destroy;
   }, []);

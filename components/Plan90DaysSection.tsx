@@ -1,11 +1,21 @@
 "use client";
 
 import { useState } from "react";
+import { collectEvidence } from "@/lib/quest";
 import { Check } from "lucide-react";
 import { PLAN_90_DAYS } from "@/content/site-data";
 
 export default function Plan90DaysSection() {
-  const [activeId, setActiveId] = useState<"30" | "60" | "90">("30");
+  const [activeId, setActiveIdRaw] = useState<"30" | "60" | "90">("30");
+  const [seen, setSeen] = useState<string[]>(["30"]);
+  const setActiveId = (id: "30" | "60" | "90") => {
+    setActiveIdRaw(id);
+    setSeen((prev) => {
+      const next = prev.includes(id) ? prev : [...prev, id];
+      if (next.length === 3) collectEvidence("plan");
+      return next;
+    });
+  };
   const activePhase =
     PLAN_90_DAYS.find((p) => p.id === activeId) ?? PLAN_90_DAYS[0];
 
@@ -59,8 +69,11 @@ export default function Plan90DaysSection() {
                 >
                   {phase.range}
                 </div>
-                <div className="font-heading text-xl">
-                  {phase.label}: {phase.subtitle.toLowerCase()}
+                <div className="font-heading text-xl flex items-center justify-between gap-3">
+                  <span>{phase.label}: {phase.subtitle.toLowerCase()}</span>
+                  {seen.includes(phase.id) && !selected && (
+                    <Check className="w-4 h-4 text-[#09b062] shrink-0" aria-label="Etap obejrzany" />
+                  )}
                 </div>
               </button>
             );
@@ -91,11 +104,12 @@ export default function Plan90DaysSection() {
             </p>
           </div>
 
-          <ul className="space-y-4">
-            {activePhase.items.map((item) => (
+          <ul className="space-y-4" key={activePhase.id}>
+            {activePhase.items.map((item, i) => (
               <li
                 key={item}
-                className="flex items-start gap-3.5 p-4 bg-[#f7f7f7] border border-[#eeeeee]"
+                style={{ animationDelay: `${i * 70}ms` }}
+                className="bubble-in flex items-start gap-3.5 p-4 bg-[#f7f7f7] border border-[#eeeeee]"
               >
                 <span className="w-6 h-6 bg-[#09b062] text-white flex items-center justify-center shrink-0 mt-0.5">
                   <Check className="w-4 h-4" aria-hidden="true" />
@@ -107,6 +121,11 @@ export default function Plan90DaysSection() {
             ))}
           </ul>
         </div>
+        <p className="mt-4 text-sm font-light text-[#525252]" aria-live="polite">
+          {seen.length < 3
+            ? `Otwórz wszystkie etapy (${seen.length}/3), żeby zobaczyć cały plan.`
+            : "Cały plan obejrzany. Na rozmowie chętnie porównam go z tym, jak dziś pracuje Rigby."}
+        </p>
       </div>
     </section>
   );
