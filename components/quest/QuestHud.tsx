@@ -47,14 +47,14 @@ export default function QuestHud({ compact = false }: { compact?: boolean }) {
         aria-controls="quest-panel"
         aria-label={`Dowody ${found.length}/${EVIDENCE.length}, pokaż listę`}
         className={`h-16 flex items-center gap-2.5 border-l border-[#1b1b1b] text-white hover:bg-[#161616] transition-colors ${
-          compact ? "px-4" : "px-5"
+          compact ? "px-4" : "px-4 xl:px-5"
         }`}
       >
         <Search className="w-4 h-4 text-[#ffd64c]" aria-hidden="true" />
-        <span className="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.08em] text-white/70">
+        <span className={`${compact ? "hidden sm:inline" : "hidden xl:inline"} font-mono text-[11px] uppercase tracking-[0.08em] text-white/70`}>
           Dowody
         </span>
-        <span className={`${compact ? "hidden" : "flex"} gap-[3px]`} aria-hidden="true">
+        <span className={`${compact ? "hidden" : "hidden xl:flex"} gap-[3px]`} aria-hidden="true">
           {EVIDENCE.map((e) => (
             <span
               key={e.id}

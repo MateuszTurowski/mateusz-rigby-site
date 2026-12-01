@@ -36,25 +36,25 @@ export default function SiteHeader() {
         <div className="rigby-container flex items-center justify-between h-16 border-x border-[#1b1b1b] pl-5 md:pl-6">
           <a
             href="#top"
-            className="flex flex-col sm:flex-row sm:items-baseline sm:gap-2.5 text-white no-underline"
+            className="flex flex-col sm:flex-row sm:items-baseline sm:gap-2.5 text-white no-underline whitespace-nowrap"
           >
             <span className="font-heading text-base md:text-[17px] font-medium tracking-tight text-white">
               {SITE_CONFIG.candidateName}
             </span>
-            <span className="text-[11px] md:text-xs font-light text-white/60">
+            <span className="text-[11px] md:text-xs font-light text-white/60 lg:hidden xl:inline">
               dla zespołu Rigby
             </span>
           </a>
 
           <nav
             aria-label="Nawigacja główna"
-            className="hidden lg:flex items-center gap-6"
+            className="hidden lg:flex items-center gap-5 xl:gap-6 ml-6"
           >
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="text-sm font-light text-white/90 hover:text-white py-5 border-b border-transparent hover:border-white transition-colors"
+                className="whitespace-nowrap text-sm font-light text-white/90 hover:text-white py-5 border-b border-transparent hover:border-white transition-colors"
               >
                 {link.label}
               </a>
@@ -65,7 +65,7 @@ export default function SiteHeader() {
               href={SITE_CONFIG.cvPath}
               download={SITE_CONFIG.cvDownloadName}
               onClick={() => trackSiteEvent("cv_download", { source: "header" })}
-              className="btn-rigby-light h-16 px-7 font-normal"
+              className="btn-rigby-light h-16 px-5 xl:px-7 font-normal whitespace-nowrap"
             >
               <span>Pobierz CV (PDF)</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
