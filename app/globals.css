@@ -1,26 +1,167 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Rigby Design System Tokens (/design/tokens.json) */
+  --rigby-bg-primary: #ffffff;
+  --rigby-bg-secondary: #f7f7f7;
+  --rigby-bg-dark: #090909;
+  --rigby-bg-dark-elevated: #161616;
+  --rigby-bg-announcement: #014223;
+  --rigby-bg-brand-green: #09b062;
+  --rigby-bg-brand-yellow: #ffd64c;
+
+  --rigby-text-primary: #090909;
+  --rigby-text-secondary: #525252;
+  --rigby-text-inverse: #ffffff;
+  --rigby-text-inverse-muted: rgba(255, 255, 255, 0.68);
+  --rigby-text-announcement: #3bed8f;
+
+  --rigby-border-light: #eeeeee;
+  --rigby-border-light-strong: #e2e2e2;
+  --rigby-border-dark: #1b1b1b;
+  --rigby-border-green: #0a8b48;
+  --rigby-border-yellow: #f9a007;
+
+  --rigby-positive: #17803d;
+  --rigby-positive-bg: #effef5;
+  --rigby-negative: #bb251a;
+  --rigby-negative-bg: #fef3f2;
+  --rigby-focus: #4d65ff;
+
+  /* Mateusz Personal Tokens (Contact card & Video only) */
+  --mateusz-navy: #2b2d6e;
+  --mateusz-mint: #8fdcbb;
+  --mateusz-green: #00744a;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sora), Arial, sans-serif;
+  --font-sans: var(--font-poppins), Arial, sans-serif;
+  --font-mono: "Courier New", Courier, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+}
+
+section[id] {
+  scroll-margin-top: 4.5rem;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--rigby-bg-primary);
+  color: var(--rigby-text-primary);
+  font-family: var(--font-poppins), Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--font-sora), Arial, sans-serif;
+  font-weight: 400;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--rigby-focus);
+  outline-offset: 2px;
+}
+
+/* Rigby Container (max-width: 85rem = 1360px) */
+.rigby-container {
+  max-width: 85rem;
+  margin-left: auto;
+  margin-right: auto;
+  width: 95%;
+}
+
+@media (max-width: 991px) {
+  .rigby-container {
+    width: 90%;
+  }
+}
+
+/* Signature Rigby Sweep Buttons (0px radius + yellow hover sweep) */
+.btn-rigby-light {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: #ffffff;
+  color: #090909;
+  padding: 0.78rem 1.35rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  border-radius: 0px;
+  transition: color 0.22s ease;
+  isolation: isolate;
+}
+
+.btn-rigby-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: #ffd64c;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: -1;
+}
+
+.btn-rigby-light:hover::before,
+.btn-rigby-light:focus-visible::before {
+  transform: scaleX(1);
+}
+
+.btn-rigby-dark {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: #090909;
+  color: #ffffff;
+  padding: 0.78rem 1.35rem;
+  font-size: 0.875rem;
+  font-weight: 400;
+  border: 1px solid #090909;
+  border-radius: 0px;
+  transition: color 0.22s ease, border-color 0.22s ease;
+  isolation: isolate;
+}
+
+.btn-rigby-dark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: #ffd64c;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: -1;
+}
+
+.btn-rigby-dark:hover,
+.btn-rigby-dark:focus-visible {
+  color: #090909;
+  border-color: #f9a007;
+}
+
+.btn-rigby-dark:hover::before,
+.btn-rigby-dark:focus-visible::before {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
