@@ -8,6 +8,7 @@ import RequirementsMatchSection from "@/components/RequirementsMatchSection";
 import ShowroomCaseStudySection from "@/components/ShowroomCaseStudySection";
 import ToolsTechSection from "@/components/ToolsTechSection";
 import GuideTakeawaysSection from "@/components/GuideTakeawaysSection";
+import AfterLaunchSection from "@/components/AfterLaunchSection";
 import ConsoleHello from "@/components/quest/ConsoleHello";
 import ContactSection from "@/components/ContactSection";
 import SiteFooter from "@/components/SiteFooter";
@@ -26,6 +27,9 @@ export default function HomePage() {
           <LuminoSimulationSlot />
           <MotionReveal>
             <HowIWorkSection />
+          </MotionReveal>
+          <MotionReveal>
+            <AfterLaunchSection />
           </MotionReveal>
           <MotionReveal>
             <Plan90DaysSection />

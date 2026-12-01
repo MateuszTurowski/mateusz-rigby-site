@@ -276,7 +276,7 @@ export default function LuminoSimulation() {
 
   const scoreTitle =
     causesInSprint === 3 && noMetricPoints === 0
-      ? "Poziom: gotowy na Rigby"
+      ? "Poziom: Product Lead"
       : causesInSprint >= 2 && noMetricPoints === 0
         ? "Poziom: solidny Product Lead"
         : noMetricPoints > 0

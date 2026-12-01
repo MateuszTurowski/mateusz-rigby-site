@@ -61,7 +61,7 @@ export const NAV_LINKS = [
 export const HERO_DATA = {
   eyebrow: "E-commerce Product Lead · kandydatura dla Rigby",
   title: "Od „coś się zmieniło” do decyzji, którą klient rozumie.",
-  lead: "Od lat rozwijam sklepy internetowe na rynkach Polski, UE, Wielkiej Brytanii i USA. Diagnozuję, co blokuje sprzedaż, zamieniam wnioski w priorytety wdrożeniowe dla zespołu developerów i sprawdzam w danych, czy przyniosły efekt.",
+  lead: "Od lat rozwijam sklepy internetowe na rynkach Polski, UE, Wielkiej Brytanii i USA. Diagnozuję, co blokuje sprzedaż, zamieniam wnioski w priorytety wdrożeniowe dla zespołu developerów i sprawdzam w danych, czy przyniosły efekt, tak żeby klient widział zwrot i chciał rozwijać sklep dalej.",
   primaryCta: "Zagraj w symulację (2 min)",
   secondaryCta: "Obejrzyj film (75 s)",
   facts: [
@@ -367,7 +367,7 @@ export const CONTACT_DATA = {
   emailLabel: "Napisz e-mail",
   phoneLabel: "Zadzwoń",
   cvLabel: "Pobierz CV (PDF)",
-  locationNote: "Mieszkam na Śląsku, pracuję zdalnie i jestem gotowy do relokacji.",
+  locationNote: "Mieszkam na Śląsku, pracuję zdalnie i jestem gotowy do relokacji. Rozmowę mogę prowadzić po polsku lub po angielsku.",
 };
 
 export const GUIDE_TAKEAWAYS = {
@@ -392,4 +392,73 @@ export const GUIDE_TAKEAWAYS = {
     },
   ],
   footnote: "„Nie teraz” z symulacji to ten sam odruch co w Waszym Canso: prostota przez usuwanie tego, co zbędne.",
+};
+
+export const AFTER_LAUNCH = {
+  eyebrow: "Po wdrożeniu · relacja z klientem",
+  title: "Jak dbam o to, żeby klient został i chciał rozwijać sklep dalej",
+  lead: "Klient zostaje, gdy regularnie widzi trzy rzeczy: co zrobiliśmy, co to dało w jego liczbach i co proponuję dalej. Większy budżet jest wtedy skutkiem wyników, a nie sprzedaży godzin.",
+  rhythm: [
+    {
+      when: "Co tydzień",
+      what: "Krótki status",
+      text: "Co wdrożone, co blokuje i jaka decyzja jest potrzebna od klienta. Na rozmowie albo pisemnie, jak klient woli.",
+    },
+    {
+      when: "Co miesiąc",
+      what: "Przegląd wyników",
+      text: "Efekty w metrykach klienta, takich jak marża, konwersja i sprzedaż z kanałów, a nie lista zamkniętych zadań.",
+    },
+    {
+      when: "Co kwartał",
+      what: "Plan na kolejny etap",
+      text: "Roadmapa uzgodniona z klientem i Tech Leadem, z celem, sposobem pomiaru i kosztem każdego zadania.",
+    },
+    {
+      when: "Gdy coś nie działa",
+      what: "Zła wiadomość od razu",
+      text: "Przekazuję ją razem z planem naprawy. Klient nie powinien dowiadywać się o problemie z raportu na koniec miesiąca.",
+    },
+    {
+      when: "Gdy pomysł nie ma sensu",
+      what: "Mówię to wprost",
+      text: "I proponuję tańszą drogę do tego samego celu. Zaufanie zbudowane na odradzeniu wydatku jest warte więcej niż jedno zlecenie.",
+    },
+  ],
+  signals: {
+    title: "Sygnały, na które reaguję od razu",
+    items: [
+      "klient przestaje odpowiadać na podsumowania",
+      "zlecane są już tylko drobne poprawki",
+      "pytania o koszty bez pytań o efekty",
+    ],
+    action: "Wtedy dzwonię, zamiast pisać kolejny raport.",
+  },
+  report: {
+    label: "Przykład · podsumowanie miesiąca dla klienta",
+    store: "Lumino",
+    blocks: [
+      {
+        title: "Co zrobiliśmy",
+        items: ["Synonimy i filtry w wyszukiwarce", "Minimalny próg marży w regułach promocji"],
+      },
+      {
+        title: "Co to dało",
+        items: [
+          "Test A/B wyszukiwarki: wygrywa nowy wariant",
+          "Promocje nie schodzą już poniżej progu marży",
+        ],
+      },
+      {
+        title: "Co proponuję dalej",
+        items: ["Start na Allegro od bestsellerów, z kontrolą marży kanału"],
+      },
+    ],
+    decision: "Decyzja dla Ciebie",
+    accept: "Akceptuję",
+    talk: "Porozmawiajmy",
+    acceptReply: "Ola: „Akceptuję. Wchodzi do kolejnego sprintu.”",
+    talkReply: "Ola: „Zadzwoń jutro, chcę dopytać o marżę na Allegro.” Umawiam rozmowę.",
+    note: "Sklep i dane są fikcyjne. Tak wyglądałoby moje podsumowanie dla klienta Rigby.",
+  },
 };
